@@ -1,7 +1,7 @@
-notebooks/
-data/
-database/
-docs/
+/notebooks/
+/data/
+/database/
+/docs/
 
 .env
 .venv/
