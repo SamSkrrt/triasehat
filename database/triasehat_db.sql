@@ -1,14 +1,3 @@
--- =====================================================================
--- TriaSehat: database hasil pemrosesan AI (PostgreSQL)
---
--- Cara pakai:
---   1. Buat database kosong bernama triasehat (pgAdmin: Databases > Create,
---      atau psql: CREATE DATABASE triasehat;)
---   2. Jalankan file ini di database tersebut
---      pgAdmin : klik database triasehat > Query Tool > buka file ini > Execute (F5)
---      psql    : psql -U postgres -d triasehat -f triasehat_db.sql
--- =====================================================================
-
 BEGIN;
 
 DROP TABLE IF EXISTS consultations;
@@ -61,7 +50,6 @@ INSERT INTO consultations (id, patient_name, age, gender, symptoms_text, predict
 INSERT INTO consultations (id, patient_name, age, gender, symptoms_text, predicted_disease, confidence, recommended_poli, top3_result, key_terms, red_flags, created_at) VALUES
     (10, 'Fajar Nugroho', 34, 'Laki-laki', 'I have a runny nose, I keep sneezing, my throat is sore and I have a mild fever and chills.', 'Common Cold', 0.5664, 'Poli Umum', '[{"label": "Common Cold", "name_id": "Selesma / Flu Biasa", "poli": "Poli Umum", "category": "Pernapasan", "desc": "Infeksi virus ringan saluran napas atas: hidung tersumbat, bersin, sakit tenggorokan.", "prob": 0.5664}, {"label": "allergy", "name_id": "Alergi", "poli": "Poli Penyakit Dalam (Alergi-Imunologi)", "category": "Imun", "desc": "Reaksi berlebihan sistem imun terhadap pemicu (debu, serbuk sari, makanan): bersin, gatal, mata berair.", "prob": 0.1587}, {"label": "Typhoid", "name_id": "Demam Tifoid (Tifus)", "poli": "Poli Penyakit Dalam", "category": "Infeksi", "desc": "Infeksi bakteri Salmonella typhi dari makanan/minuman tercemar; demam tinggi bertahap dan gangguan pencernaan.", "prob": 0.0588}]'::jsonb, '[{"term": "sneezing", "weight": 1.3453, "share": 0.3605}, {"term": "nose", "weight": 0.6529, "share": 0.1749}, {"term": "throat", "weight": 0.6097, "share": 0.1634}, {"term": "runny", "weight": 0.4736, "share": 0.1269}, {"term": "throat sore", "weight": 0.3532, "share": 0.0946}, {"term": "runny nose", "weight": 0.2973, "share": 0.0797}]'::jsonb, '[]'::jsonb, '2026-12-04T14:12:00+07:00');
 
--- Lanjutkan nomor id setelah data contoh
 SELECT setval(pg_get_serial_sequence('consultations', 'id'), COALESCE((SELECT MAX(id) FROM consultations), 1), (SELECT COUNT(*) > 0 FROM consultations));
 
 COMMIT;
