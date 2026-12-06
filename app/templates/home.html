@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, slip %}
+{% set ds = metrics.dataset %}
+{% set bm = metrics.best_metrics %}
+{% block title %}Beranda{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1>Tulis keluhanmu, tahu harus ke poli mana</h1>
+      <p class="lead">TriaSehat membaca deskripsi gejala dalam kalimatmu sendiri, lalu memberi tiga dugaan penyakit,
+        kata yang mendasari keputusan AI, dan poli rumah sakit yang sebaiknya kamu tuju sebelum mendaftar.</p>
+      <div class="hero-actions">
+        <a href="/predict" class="btn btn-primary btn-lg">Cek gejala {{ icon("arrow-right") }}</a>
+        <a href="#model" class="btn btn-ghost btn-lg">Cara kerja model</a>
+      </div>
+      <p class="hero-note">Keluhan ditulis dalam bahasa Inggris · {{ ds.n_classes }} penyakit · {{ diseases.values()|map(attribute='poli')|unique|list|length }} poli rujukan</p>
+    </div>
+    <div class="hero-visual">
+      {{ slip("TS-CONTOH",
+              [("Pasien", "Sari, 31 th, Perempuan")],
+              hero.segments, hero.top3, hero.info, hero.confidence, hero.recommended_poli,
+              show_desc=False) }}
+      <div class="slip-shadow" aria-hidden="true"></div>
+      <p class="hero-caption">Hasil asli model untuk keluhan di atas, kata yang distabilo paling memengaruhi keputusan</p>
+    </div>
+  </div>
+</section>
+
+<div class="container">
+  <div class="figures">
+    <div class="figure-item"><span class="figure-num">{{ ds.n_classes }}</span><span class="figure-label">penyakit yang dikenali</span></div>
+    <div class="figure-item"><span class="figure-num key">{{ bm.test_accuracy|pct }}</span><span class="figure-label">akurasi pada {{ ds.test_size }} data uji</span></div>
+    <div class="figure-item"><span class="figure-num">{{ bm.test_top3_accuracy|pct }}</span><span class="figure-label">jawaban benar ada di tiga dugaan teratas</span></div>
+    <div class="figure-item"><span class="figure-num">{{ ds.rows_clean|num }}</span><span class="figure-label">teks gejala untuk belajar</span></div>
+  </div>
+</div>
+
+<section class="section" id="tujuan">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Tujuan website</h2>
+      <p class="section-sub">Membantu pasien menentukan poli yang tepat sebelum mendaftar, dengan alasan yang bisa dibaca</p>
+    </div>
+    <dl class="deflist">
+      <div>
+        <dt>Masalahnya</dt>
+        <dd>Banyak pasien bingung harus mendaftar ke poli mana. Salah poli berarti antre ulang, rujukan internal,
+          dan waktu tunggu bertambah, baik bagi pasien maupun petugas pendaftaran.</dd>
+      </div>
+      <div>
+        <dt>Solusinya</dt>
+        <dd>Pasien cukup menulis keluhan dengan bahasa sehari-hari. Model NLP memprediksi kemungkinan penyakit
+          dan memetakannya ke poli spesialis yang relevan, sebagai pra-triage sebelum datang ke rumah sakit.</dd>
+      </div>
+      <div>
+        <dt>Tetap aman</dt>
+        <dd>Sistem mengenali tanda bahaya seperti nyeri dada, sesak berat, atau pingsan, lalu langsung menyarankan IGD.
+          Hasil AI bersifat informatif, keputusan medis tetap di tangan dokter.</dd>
+      </div>
+    </dl>
+
+    <ol class="steps">
+      <li><span class="step-no">01</span><b>Tulis keluhan</b><span>Gejala dalam bahasa Inggris: lokasi, rasa, durasi</span></li>
+      <li><span class="step-no">02</span><b>Preprocessing</b><span>Teks dibersihkan lalu diubah jadi vektor TF-IDF</span></li>
+      <li><span class="step-no">03</span><b>Prediksi</b><span>Logistic Regression menghitung peluang 24 penyakit</span></li>
+      <li><span class="step-no">04</span><b>Simpan</b><span>Tiga dugaan, kata kunci, dan poli tersimpan di database</span></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="dataset">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Dataset</h2>
+      <p class="section-sub">
+        <a href="{{ ds.source }}" target="_blank" rel="noopener">{{ ds.name }}</a> dari Kaggle oleh Niyar R Barman:
+        deskripsi gejala dalam bahasa alami (bahasa Inggris), masing-masing berlabel satu dari {{ ds.n_classes }} penyakit
+      </p>
+    </div>
+
+    <div class="figures in-card">
+      <div class="figure-item"><span class="figure-num">{{ ds.rows_raw|num }}</span><span class="figure-label">baris data mentah</span></div>
+      <div class="figure-item"><span class="figure-num">{{ ds.duplicates_removed }}</span><span class="figure-label">teks duplikat dibuang</span></div>
+      <div class="figure-item"><span class="figure-num">{{ ds.train_size }} / {{ ds.test_size }}</span><span class="figure-label">data latih / uji, 80:20</span></div>
+      <div class="figure-item"><span class="figure-num">{{ ds.avg_words|dec }}</span><span class="figure-label">rata-rata kata per teks</span></div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Struktur data</h3>
+        <table class="table compact">
+          <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+          <tbody>
+            <tr><td><code>label</code></td><td>kategori</td><td>Nama penyakit, 24 kelas, sekitar 50 per kelas</td></tr>
+            <tr><td><code>text</code></td><td>teks</td><td>Deskripsi gejala orang pertama, 12–55 kata</td></tr>
+          </tbody>
+        </table>
+        <p class="small muted" style="margin-top: 16px">Contoh baris: “I have been experiencing a skin rash on my arms, legs, and torso for the past few weeks. It is red, itchy, and covered in dry, scaly patches.” dengan label Psoriasis</p>
+      </div>
+      <figure class="card figure">
+        <img src="/static/img/eda.png" alt="Grafik distribusi kelas dan panjang teks" loading="lazy">
+        <figcaption>Kelas seimbang, sebagian besar teks 25–35 kata</figcaption>
+      </figure>
+    </div>
+
+    <details class="card details">
+      <summary>24 penyakit dan poli rujukannya {{ icon("chevron-right") }}</summary>
+      <div class="disease-grid">
+        {% for label, d in diseases.items() %}
+        <div class="disease-item">
+          <span>{{ d.name_id }} <span class="muted">{{ label }}</span></span>
+          <span class="poli">{{ d.poli }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </details>
+  </div>
+</section>
+
+<section class="section" id="model">
+  <div class="container">
+    <div class="section-head">
+      <h2 class="section-title">Model AI</h2>
+      <p class="section-sub">Klasifikasi teks multi-kelas dengan scikit-learn {{ metrics.sklearn_version }}. Empat algoritma dibandingkan, yang terbaik dipakai di website</p>
+    </div>
+
+    <div class="pipeline">
+      <div class="pipe-step"><b>Input teks</b><span>keluhan pengguna</span></div>
+      <span class="pipe-arrow">{{ icon("arrow-right") }}</span>
+      <div class="pipe-step"><b>Cleaning</b><span>huruf kecil, buang angka, tanda baca, stopword</span></div>
+      <span class="pipe-arrow">{{ icon("arrow-right") }}</span>
+      <div class="pipe-step"><b>TF-IDF</b><span>unigram + bigram, {{ ds.vocab_size|num }} fitur</span></div>
+      <span class="pipe-arrow">{{ icon("arrow-right") }}</span>
+      <div class="pipe-step key"><b>{{ metrics.best_model }}</b><span>multinomial, C = 20</span></div>
+      <span class="pipe-arrow">{{ icon("arrow-right") }}</span>
+      <div class="pipe-step"><b>Output</b><span>peluang 24 penyakit, tiga teratas dan poli</span></div>
+    </div>
+
+    <div class="figures in-card">
+      <div class="figure-item"><span class="figure-num key">{{ bm.test_accuracy|pct }}</span><span class="figure-label">accuracy data uji</span></div>
+      <div class="figure-item"><span class="figure-num">{{ bm.test_precision|pct }}</span><span class="figure-label">precision macro</span></div>
+      <div class="figure-item"><span class="figure-num">{{ bm.test_recall|pct }}</span><span class="figure-label">recall macro</span></div>
+      <div class="figure-item"><span class="figure-num">{{ bm.test_f1_macro|pct }}</span><span class="figure-label">F1-score macro</span></div>
+    </div>
+
+    <div class="wide-narrow">
+      <figure class="card figure">
+        <img src="/static/img/confusion_matrix.png" alt="Confusion matrix 24 penyakit pada data uji" loading="lazy">
+        <figcaption>Confusion matrix pada {{ ds.test_size }} data uji, klik untuk memperbesar. Kesalahan terbanyak ada pada penyakit dengan gejala mirip, misalnya Dengue dan Tifoid, atau Tukak Lambung dan Tifoid</figcaption>
+      </figure>
+      <div class="card">
+        <h3>F1-score per penyakit</h3>
+        <div class="bars">
+          {% for c in metrics.per_class|sort(attribute='f1', reverse=true) %}
+          <div class="bar-row">
+            <span class="bar-label" title="{{ c.label }}">{{ diseases[c.label].name_id if c.label in diseases else c.label }}</span>
+            <span class="bar-track"><span class="bar-fill" style="--w: {{ (c.f1 * 100)|round(1) }}%"></span></span>
+            <span class="bar-val">{{ c.f1|pct(0) }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Kenapa {{ metrics.best_model }}</h3>
+        <ul class="checklist">
+          <li>{{ icon("check") }}<span><b>F1-macro cross-validation tertinggi</b>, {{ bm.cv_f1_macro|pct(2) }} ± {{ bm.cv_f1_std|pct(2) }}, dari empat algoritma yang dibandingkan</span></li>
+          <li>{{ icon("check") }}<span><b>Menghasilkan peluang</b> yang wajar, jadi bisa menampilkan tiga dugaan dan tingkat keyakinan</span></li>
+          <li>{{ icon("check") }}<span><b>Bisa dijelaskan</b>: bobot tiap kata per penyakit bisa dibaca, sehingga website menandai kata yang paling berpengaruh</span></li>
+          <li>{{ icon("check") }}<span><b>Ringan</b>: file model sekitar 0,9 MB dan prediksi dalam hitungan milidetik, cocok untuk Vercel</span></li>
+        </ul>
+        <p class="small muted">Metrik utama adalah F1-macro, rata-rata F1 tiap kelas, karena semua penyakit sama penting.
+          Top-3 accuracy dipakai karena website menampilkan tiga dugaan: jawaban benar ada di tiga teratas pada {{ bm.test_top3_accuracy|pct }} data uji</p>
+      </div>
+      <div class="card">
+        <h3>Perbandingan algoritma</h3>
+        <div class="table-wrap">
+          <table class="table compact">
+            <thead><tr><th>Model</th><th class="r">CV F1</th><th class="r">Akurasi</th><th class="r">F1 uji</th><th class="r">Top-3</th></tr></thead>
+            <tbody>
+              {% for r in metrics.comparison %}
+              <tr class="{{ 'best-row' if r.model == metrics.best_model }}">
+                <td>{{ r.model }}</td>
+                <td class="r">{{ r.cv_f1_macro|pct }}</td><td class="r">{{ r.test_accuracy|pct }}</td>
+                <td class="r">{{ r.test_f1_macro|pct }}</td><td class="r">{{ r.test_top3_accuracy|pct }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <figure class="figure" style="margin-top: 20px">
+          <img src="/static/img/model_comparison.png" alt="Grafik perbandingan F1 dan akurasi empat model" loading="lazy">
+        </figure>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Keterbatasan</h3>
+      <ul class="plain-list">
+        <li>Dataset berbahasa Inggris, jadi keluhan perlu ditulis dalam bahasa Inggris</li>
+        <li>Hanya mengenal 24 penyakit. Penyakit di luar daftar dipetakan ke yang paling mirip, karena itu tingkat keyakinan dan tiga dugaan selalu ditampilkan</li>
+        <li>Kata yang tidak pernah muncul di data latih tidak dikenali model. Contohnya, teks Migraine di dataset lebih banyak membahas gangguan penglihatan daripada sakit kepala sebelah</li>
+        <li>Pemetaan penyakit ke poli disusun manual berdasarkan spesialisasi umum di rumah sakit Indonesia</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container closing">
+    <div>
+      <h2>Coba dengan keluhanmu sendiri</h2>
+      <p>Hasilnya tersimpan di Riwayat dan bisa dihapus kapan saja</p>
+    </div>
+    <a href="/predict" class="btn btn-primary btn-lg">Cek gejala {{ icon("arrow-right") }}</a>
+  </div>
+</section>
+
+<div class="lightbox" id="lightbox" hidden><img alt=""></div>
+{% endblock %}

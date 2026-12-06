@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Cek gejala{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <h1>Cek gejala</h1>
+    <p class="lead">Tulis keluhanmu dengan kalimat sendiri. Semakin detail lokasi, rasa, dan sejak kapan, semakin tepat hasilnya</p>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container predict-grid">
+    <form method="post" action="/predict" class="card form" id="predict-form" novalidate>
+      {% if errors %}
+      <div class="alert alert-danger">
+        {{ icon("alert") }}
+        <div>Periksa kembali isian
+          <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+        </div>
+      </div>
+      {% endif %}
+
+      <label for="symptoms" class="label">Keluhan <span class="req">wajib</span></label>
+      <p class="hint">Dalam bahasa Inggris, karena model dilatih dengan data berbahasa Inggris</p>
+      <textarea id="symptoms" name="symptoms" rows="7" maxlength="1000" required
+        placeholder="I have had a high fever for three days, a strong headache behind my eyes and painful joints">{{ form.symptoms or '' }}</textarea>
+      <div class="field-foot"><span id="word-count">0 kata</span><span><span id="char-count">0</span> / 1000</span></div>
+
+      <div class="examples">
+        <span class="hint">Isi dengan contoh</span>
+        {% for ex in examples %}
+        <button type="button" class="chip" data-example="{{ ex }}">{{ loop.index }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="form-row">
+        <div>
+          <label for="patient_name" class="label">Nama <span class="req">opsional</span></label>
+          <input id="patient_name" name="patient_name" maxlength="100" value="{{ form.patient_name or '' }}" placeholder="Budi">
+        </div>
+        <div>
+          <label for="age" class="label">Umur <span class="req">opsional</span></label>
+          <input id="age" name="age" type="number" min="1" max="120" value="{{ form.age or '' }}" placeholder="25">
+        </div>
+        <div>
+          <label for="gender" class="label">Jenis kelamin <span class="req">opsional</span></label>
+          <select id="gender" name="gender">
+            <option value="">Tidak diisi</option>
+            {% for g in ['Laki-laki', 'Perempuan'] %}
+            <option value="{{ g }}" {{ 'selected' if form.gender == g }}>{{ g }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-block" id="submit-btn">
+        <span class="btn-text">Analisis keluhan</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+      <p class="hint form-foot">Hasil tersimpan otomatis di <a href="/history">Riwayat</a></p>
+    </form>
+
+    <aside class="side">
+      <div class="card">
+        <h3>{{ icon("pen") }} Tips menulis keluhan</h3>
+        <ul class="checklist">
+          <li>{{ icon("check") }}<span>Sebutkan <b>bagian tubuh</b>: kepala, dada, kulit, perut</span></li>
+          <li>{{ icon("check") }}<span>Jelaskan <b>rasanya</b>: berdenyut, gatal, panas, perih</span></li>
+          <li>{{ icon("check") }}<span>Sebutkan <b>durasi</b> dan gejala lain yang menyertai</span></li>
+          <li>{{ icon("check") }}<span>Satu keluhan utama per analisis memberi hasil terbaik</span></li>
+        </ul>
+      </div>
+      <div class="card danger-card">
+        <h3>{{ icon("alert") }} Kapan langsung ke IGD</h3>
+        <p class="small" style="color: var(--text-2)">Nyeri dada hebat, sesak napas berat, pingsan, kejang, muntah atau batuk darah,
+          bicara pelo, atau lemah sebelah badan. Jangan menunggu hasil aplikasi, hubungi 119</p>
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

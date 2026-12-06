@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Contact us{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <h1>Contact us</h1>
+    <p class="lead">Pembuat TriaSehat</p>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container">
+    <div class="team-grid">
+      {% for m in team %}
+      <article class="card member">
+        {% if m.photo %}
+        <img src="{{ m.photo }}" alt="Foto {{ m.name }}" class="avatar">
+        {% else %}
+        <div class="avatar initials" aria-hidden="true">{{ (m.name.split()|map('first')|join(''))[:2]|upper }}</div>
+        {% endif %}
+        <div>
+          <h3>{{ m.name }}</h3>
+          <p class="small muted num">NIM {{ m.nim }}</p>
+          <p class="role">{{ m.role }}</p>
+          <div class="member-links">
+            {% if m.email %}<a href="mailto:{{ m.email }}" class="btn btn-sm btn-ghost">{{ icon("mail") }} Email</a>{% endif %}
+            {% if m.github %}<a href="{{ m.github }}" target="_blank" rel="noopener" class="btn btn-sm btn-ghost">{{ icon("github") }} GitHub</a>{% endif %}
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <h3>Tentang proyek</h3>
+        <table class="table compact">
+          <tbody>
+            <tr><td class="muted">Mata kuliah</td><td>TIH07 Pemrograman Web Framework (Python)</td></tr>
+            <tr><td class="muted">Jenis tugas</td><td>Ujian Akhir Semester, take home, Ganjil 2026/2027</td></tr>
+            <tr><td class="muted">Bidang</td><td>Kesehatan</td></tr>
+            <tr><td class="muted">Kampus</td><td>Universitas Bunda Mulia</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="card">
+        <h3>Teknologi</h3>
+        <div class="tags">
+          {% for t in ['FastAPI', 'Jinja2', 'HTML, CSS, JavaScript', 'Chart.js', 'scikit-learn', 'TF-IDF', 'Logistic Regression', 'SQLAlchemy', 'PostgreSQL (Neon)', 'Vercel'] %}
+          <span class="tag">{{ t }}</span>
+          {% endfor %}
+        </div>
+        <p class="small muted">Dataset <a href="https://www.kaggle.com/datasets/niyarrbarman/symptom2disease" target="_blank" rel="noopener">Symptom2Disease</a> oleh Niyar R Barman, Kaggle</p>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

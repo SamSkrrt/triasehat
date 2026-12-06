@@ -1,0 +1,9 @@
+notebooks/
+data/
+database/
+docs/
+
+.env
+.venv/
+venv/
+requirements-dev.txt

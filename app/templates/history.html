@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon %}
+{% block title %}Riwayat{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container head-flex">
+    <div>
+      <h1>Riwayat konsultasi</h1>
+      <p class="lead">Semua keluhan beserta hasil pemrosesan AI yang tersimpan di database</p>
+    </div>
+    <a href="/predict" class="btn btn-primary">{{ icon("plus") }} Konsultasi baru</a>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container">
+    {% if deleted %}
+    <div class="alert alert-success">{{ icon("check") }}<span>Data terhapus dari database</span></div>
+    {% endif %}
+
+    <div class="figures in-card">
+      <div class="figure-item"><span class="figure-num">{{ stats.total }}</span><span class="figure-label">konsultasi tersimpan</span></div>
+      <div class="figure-item"><span class="figure-num">{{ stats.avg_conf|pct }}</span><span class="figure-label">rata-rata keyakinan AI</span></div>
+      <div class="figure-item"><span class="figure-num">{{ stats.red_flags }}</span><span class="figure-label">dengan tanda bahaya</span></div>
+      <div class="figure-item"><span class="figure-num">{{ chart.poli|length }}</span><span class="figure-label">poli berbeda dirujuk</span></div>
+    </div>
+
+    {% if rows %}
+    <div class="wide-narrow">
+      <div class="card">
+        <h3>Dugaan penyakit terbanyak</h3>
+        <div class="chart-box"><canvas id="chart-disease" aria-label="Grafik jumlah dugaan per penyakit"></canvas></div>
+      </div>
+      <div class="card">
+        <h3>Rujukan per poli</h3>
+        <div class="bars">
+          {% set maxp = chart.poli[0][1] %}
+          {% for p, n in chart.poli %}
+          <div class="bar-row">
+            <span class="bar-label" title="{{ p }}">{{ p }}</span>
+            <span class="bar-track"><span class="bar-fill {{ 'key' if loop.first }}" style="--w: {{ (n / maxp * 100)|round(1) }}%"></span></span>
+            <span class="bar-val">{{ n }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-tools">
+        <label class="search">{{ icon("search") }}<input type="search" id="table-search" placeholder="Cari" aria-label="Cari di riwayat"></label>
+        <select id="table-filter" aria-label="Filter poli">
+          <option value="">Semua poli</option>
+          {% for p, _ in chart.poli %}<option>{{ p }}</option>{% endfor %}
+        </select>
+        <span class="hint num" id="table-count">{{ rows|length }} data</span>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="history-table">
+          <thead>
+            <tr><th>No.</th><th>Waktu</th><th>Pasien</th><th>Keluhan</th><th>Dugaan AI</th><th class="r">Yakin</th><th>Poli</th><th></th></tr>
+          </thead>
+          <tbody>
+            {% for r in rows %}
+            <tr data-poli="{{ r.recommended_poli }}">
+              <td class="mono muted nowrap">{{ r.id|slipno }}</td>
+              <td class="nowrap small muted">{{ r.created_at|wib('%d/%m/%y %H:%M') }}</td>
+              <td>{{ r.patient_name or '–' }}{% if r.age %}<div class="small muted">{{ r.age }} th{% if r.gender %}, {{ r.gender }}{% endif %}</div>{% endif %}</td>
+              <td class="text-cell" title="{{ r.symptoms_text }}">{{ r.symptoms_text|truncate(90) }}</td>
+              <td>
+                {{ names.get(r.predicted_disease, r.predicted_disease) }}
+                {% if r.red_flags %}<span class="flag" title="{{ r.red_flags|join(', ') }}">{{ icon("alert") }}IGD</span>{% endif %}
+              </td>
+              <td class="r {{ 'conf-low' if r.confidence < 0.4 }}">{{ r.confidence|pct(0) }}</td>
+              <td class="tag-quiet">{{ r.recommended_poli }}</td>
+              <td class="nowrap">
+                <a href="/result/{{ r.id }}" class="btn btn-sm btn-ghost">Buka</a>
+                <form method="post" action="/history/{{ r.id }}/delete" class="inline js-delete" data-label="{{ r.id|slipno }}">
+                  <button class="btn btn-sm btn-danger-ghost" type="submit" aria-label="Hapus {{ r.id|slipno }}">{{ icon("trash") }}</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="hint center" id="table-empty" hidden style="padding-top: 16px">Tidak ada data yang cocok</p>
+    </div>
+    {% else %}
+    <div class="card empty">
+      {{ icon("inbox") }}
+      <h3>Belum ada konsultasi</h3>
+      <p class="muted">Hasil analisis pertama akan muncul di sini</p>
+      <a href="/predict" class="btn btn-primary">Cek gejala</a>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if rows %}
+<script id="chart-data" type="application/json">{{ chart|tojson }}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="/static/js/history.js"></script>
+{% endif %}
+{% endblock %}

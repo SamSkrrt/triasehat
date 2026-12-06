@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, slip %}
+{% block title %}{{ row.id|slipno }}{% endblock %}
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <a href="/history" class="back">{{ icon("arrow-left") }} Riwayat</a>
+    <h1>Hasil analisis {{ row.id|slipno }}</h1>
+  </div>
+</section>
+
+<section class="section tight">
+  <div class="container">
+    {% if is_new %}
+    <div class="alert alert-success">{{ icon("check") }}<span>Hasil analisis tersimpan di database</span></div>
+    {% endif %}
+
+    {% if row.red_flags %}
+    <div class="alert alert-emergency" role="alert">
+      {{ icon("alert", "icon-18") }}
+      <span><b>Tanda bahaya: {{ row.red_flags|join(', ') }}.</b> Segera ke IGD terdekat atau hubungi 119, jangan menunggu antrean poli</span>
+    </div>
+    {% endif %}
+    {% for w in warnings %}
+    <div class="alert alert-warning">{{ icon("info") }}<span>{{ w }}</span></div>
+    {% endfor %}
+
+    {% set meta = [("Tanggal", row.created_at|wib)] %}
+    {% if row.patient_name %}{% set meta = meta + [("Pasien", row.patient_name)] %}{% endif %}
+    {% if row.age or row.gender %}
+      {% set meta = meta + [("Data", [(row.age ~ " th") if row.age, row.gender]|select|join(", "))] %}
+    {% endif %}
+
+    <div class="result-grid">
+      <div>
+        {{ slip(row.id|slipno, meta, segments, row.top3_result, info, row.confidence, row.recommended_poli) }}
+      </div>
+
+      <div class="result-side">
+        <div class="card">
+          <h3>Kenapa AI memilih {{ info.name_id }}</h3>
+          {% if row.key_terms %}
+          <p class="term-note">Kontribusi kata: nilai TF-IDF kata di keluhan dikali bobot kata itu untuk {{ info.name_id }} di model Logistic Regression. Kata-kata ini yang distabilo di surat</p>
+          <div class="bars">
+            {% for t in row.key_terms %}
+            <div class="bar-row">
+              <span class="bar-label"><code>{{ t.term }}</code></span>
+              <span class="bar-track"><span class="bar-fill {{ 'key' if loop.first }}" style="--w: {{ (t.share * 100)|round(1) }}%"></span></span>
+              <span class="bar-val">{{ t.share|pct(0) }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <p class="muted">Tidak ada kata dari keluhan ini yang dikenali model</p>
+          {% endif %}
+        </div>
+
+        <div class="card">
+          <h3>Tentang poli tujuan</h3>
+          <p class="small" style="color: var(--text-2)">Daftar ke <b style="color: var(--text); font-weight: 500">{{ row.recommended_poli }}</b> dan tunjukkan surat ini ke petugas.
+            Kalau dugaan kedua atau ketiga terasa lebih cocok dengan keluhanmu, sampaikan juga ke dokter</p>
+        </div>
+
+        <div class="actions-row">
+          <a href="/predict" class="btn btn-primary">Cek gejala lain</a>
+          <a href="/history" class="btn btn-ghost">Semua riwayat</a>
+          <form method="post" action="/history/{{ row.id }}/delete" class="js-delete" data-label="{{ row.id|slipno }}">
+            <button class="btn btn-danger-ghost" type="submit">{{ icon("trash") }} Hapus</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

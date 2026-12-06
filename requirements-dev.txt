@@ -1,0 +1,5 @@
+# Hanya untuk menjalankan notebook training (tidak dipakai di Vercel)
+-r requirements.txt
+pandas
+matplotlib
+jupyter

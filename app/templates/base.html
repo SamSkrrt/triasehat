@@ -1,0 +1,63 @@
+{% from "_ui.html" import icon %}<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>{% block title %}TriaSehat{% endblock %} · TriaSehat</title>
+  <meta name="description" content="TriaSehat membaca keluhan pasien dan menunjukkan dugaan penyakit, alasannya, dan poli yang dituju">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><rect width='24' height='24' rx='5' fill='%230f1a1d'/><path d='M10 5h4v5h5v4h-5v5h-4v-5H5v-4h5z' fill='%234fb3a5'/></svg>">
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand" aria-label="TriaSehat, beranda">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="currentColor"/></svg>
+        <span>TriaSehat</span>
+      </a>
+      <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false">{{ icon("menu") }}</button>
+      <nav class="nav-links">
+        <a href="/" class="{{ 'active' if active == 'home' }}">Beranda</a>
+        <a href="/predict" class="{{ 'active' if active == 'predict' }}">Cek gejala</a>
+        <a href="/history" class="{{ 'active' if active == 'history' }}">Riwayat</a>
+        <a href="/contact" class="{{ 'active' if active == 'contact' }}">Contact us</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="brand">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 3h5v6.5H21v5h-6.5V21h-5v-6.5H3v-5h6.5z" fill="currentColor"/></svg>
+          <span>TriaSehat</span>
+        </div>
+        <p>UAS TIH07 Pemrograman Web Framework (Python). FastAPI, Jinja2, scikit-learn, PostgreSQL</p>
+      </div>
+      <p>TriaSehat adalah alat bantu edukasi, bukan pengganti diagnosis dokter. Dalam keadaan darurat segera ke IGD terdekat atau hubungi 119</p>
+    </div>
+  </footer>
+
+  <div class="modal" id="confirm-modal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Hapus data ini?</h3>
+      <p id="confirm-text">Data konsultasi akan dihapus permanen dari database</p>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" data-close>Batal</button>
+        <button class="btn btn-danger" id="confirm-yes">Hapus</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/main.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Versi dikunci sama dengan environment training.
+# scikit-learn WAJIB sama dengan versi saat model dilatih (lihat app/ml/metrics.json).
+fastapi==0.165.0
+uvicorn==0.54.0
+jinja2==3.1.6
+python-multipart==0.0.34
+sqlalchemy==2.1.9
+psycopg2-binary==2.9.13
+python-dotenv==1.2.4
+scikit-learn==1.7.2
+numpy==2.5.3
+scipy==1.18.1
+joblib==1.6.0
