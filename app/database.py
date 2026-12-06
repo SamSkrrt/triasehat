@@ -16,6 +16,12 @@ ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
 
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+# Bersihkan format salin-tempel dari dashboard Neon: DATABASE_URL=..., psql '...', tanda kutip.
+if DATABASE_URL.startswith("DATABASE_URL="):
+    DATABASE_URL = DATABASE_URL[len("DATABASE_URL="):].strip()
+if DATABASE_URL.startswith("psql "):
+    DATABASE_URL = DATABASE_URL[len("psql "):].strip()
+DATABASE_URL = DATABASE_URL.strip("'\"").strip()
 if not DATABASE_URL:
     raise RuntimeError(
         "DATABASE_URL belum diisi. Salin .env.example menjadi .env lalu isi connection string PostgreSQL, "
@@ -26,7 +32,10 @@ if not DATABASE_URL:
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
 if not DATABASE_URL.startswith("postgresql"):
-    raise RuntimeError("DATABASE_URL harus connection string PostgreSQL (diawali postgresql://)")
+    raise RuntimeError(
+        "DATABASE_URL harus connection string PostgreSQL (diawali postgresql://), "
+        f"tetapi diawali {DATABASE_URL[:12]!r}"
+    )
 # SQLAlchemy 2.1 memakai driver psycopg (v3) untuk "postgresql://"; project ini memakai psycopg2.
 if DATABASE_URL.startswith("postgresql://"):
     DATABASE_URL = "postgresql+psycopg2://" + DATABASE_URL[len("postgresql://"):]
